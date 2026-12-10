@@ -1,44 +1,79 @@
 # C(33, 10, 3) <= 65 — Improved Covering Design & Lean 4 Kernel Certificate
 
-This repository provides a new constructive upper bound for the combinatorial covering design **$C(33, 10, 3)$**, reducing the best-known size from **66** blocks to **65** blocks, together with a standalone, zero-dependency **Lean 4** kernel proof.
+This repository provides a constructive upper bound of 65 blocks for the combinatorial covering design $C(33, 10, 3)$, together with an independent exhaustive Python check and a standalone Lean 4 kernel certificate.
 
 ## Summary
 
-A $(v, k, t)$-covering design is a collection of $k$-element subsets (*blocks*) of $\{1, \dots, v\}$ such that every $t$-element subset of $\{1, \dots, v\}$ is contained in at least one block.
+A $(v, k, t)$-covering design is a collection of $k$-element subsets (blocks) of $\{1, \dots, v\}$ such that every $t$-element subset of $\{1, \dots, v\}$ is contained in at least one block.
 
 | Parameter | Value |
 | :--- | :--- |
 | Parameters $(v, k, t)$ | $(33, 10, 3)$ |
-| Total $3$-subsets $\binom{33}{3}$ | $5{,}456$ |
-| Known lower bound | $57$ |
-| Previous best upper bound | $66$ (Jan de Heer & Steve Muir, 13 April 2018; LJCR / CoveringRepository) |
-| **New upper bound** | **$65$** ($-1$ block improvement) |
+| Total 3-subsets $\binom{33}{3}$ | 5,456 |
+| Known lower bound | 57 |
+| Previous best upper bound | 66 (Jan de Heer & Steve Muir, 13 April 2018; LJCR / CoveringRepository) |
+| **New upper bound** | **65** (-1 block improvement) |
 | Date verified | 9 December 2026 |
 
 ## Repository Contents
 
-- **`C_33_10_3_m65.txt`** — The explicit 1-indexed covering design: 65 lines, each containing 10 strictly sorted integers in `1..33`.
-- **`C_33_10_3_m65.lean`** — Standalone Lean 4 formal certificate (0-indexed `blocksList`, 1-to-1 with `C_33_10_3_m65.txt` via $x \mapsto x - 1$). Verifies all 65 blocks and all 5,456 triple witnesses exhaustively inside the Lean 4 kernel via pure `decide` (no `sorry`, no `native_decide`, no external library dependencies).
+- **`C_33_10_3_m65.txt`** — the explicit 1-indexed covering design: 65 lines, each containing 10 strictly sorted integers in `1..33`.
+- **`Cover_C_33_10_3.lean`** — standalone Lean 4 formal certificate. It contains the 0-indexed `blocksList`, which corresponds 1-to-1 with the text file by $x \mapsto x - 1$.
 
 ## Independent Verification
 
-### 1. Python (takes < 0.1s)
+### Python
+
+Run from the repository root:
 
 ```bash
-python3 -c 'import itertools; B=[list(map(int,l.split())) for l in open("C_33_10_3_m65.txt") if l.strip()]; assert len(B)==65 and all(len(b)==10 and b==sorted(set(b)) and 1<=b[0] and b[-1]<=33 for b in B); assert len({t for b in B for t in itertools.combinations(b,3)})==5456; print("VERIFIED: C(33,10,3) <= 65 (5456/5456 triples)")'
+python3 - <<'PY'
+import itertools
+
+blocks = [
+    list(map(int, line.split()))
+    for line in open("C_33_10_3_m65.txt", encoding="utf-8")
+    if line.strip()
+]
+
+assert len(blocks) == 65
+assert all(
+    len(block) == 10
+    and block == sorted(set(block))
+    and 1 <= block[0]
+    and block[-1] <= 33
+    for block in blocks
+)
+
+block_sets = [set(block) for block in blocks]
+covered = sum(
+    any(set(triple).issubset(block) for block in block_sets)
+    for triple in itertools.combinations(range(1, 34), 3)
+)
+assert covered == 5456, covered
+print("verified: 65 blocks cover all 5456 triples")
+PY
 ```
 
-### 2. Lean 4 Kernel Proof (standalone, no Mathlib required)
+This check takes less than 0.1 seconds on a typical machine.
+
+### Lean 4 Kernel Proof
+
+With Lean 4 installed, run from the repository root:
 
 ```bash
-lean C_33_10_3_m65.lean
+lean Cover_C_33_10_3.lean
 ```
 
-This checks `Cover_C_33_10_3.covering_valid` purely by kernel reduction (`by decide`) across all 5,456 triples `0 <= a < b < c < 33` and prints its exact axiom footprint.
+The file checks block validity and triple coverage using `by decide` and is intended as a standalone, no-Mathlib Lean 4 kernel certificate. It prints the exact axiom footprint through:
+
+```lean
+#print axioms Cover_C_33_10_3.covering_valid
+```
 
 ## Method
 
-Found via a cache-resident C Breakout-Tabu weighted local search solver targeting $t = 3$ covering designs (`cover_t3_search.c`), followed by independent exhaustive triple-coverage verification in Python and constructive Lean 4 certificate generation and replay.
+The design was found with a cache-resident C Breakout-Tabu weighted local-search solver targeting $t = 3$ covering designs, followed by independent exhaustive verification.
 
 ## License
 
