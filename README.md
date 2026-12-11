@@ -1,7 +1,8 @@
 # C(33, 10, 3) <= 65 — Improved Covering Design & Lean 4 Kernel Certificate
 
-[![DOI](https://zenodo.org/badge/github/1490537949.svg)](https://doi.org/10.5281/zenodo.25034781)
-
+[![DOI](https://zenodo.org/badge/github/1490537949.svg)](https://doi.org/10.5281/zenodo.25034781) <br>
+<br> **Author:** Zachary R. Bennett ([ORCID: 0009-0001-2882-5667](https://orcid.org/0009-0001-2882-5667))
+<br> <br>
 This repository provides a constructive upper bound of 65 blocks for the combinatorial covering design $C(33, 10, 3)$, together with an independent exhaustive Python check and a standalone Lean 4 kernel certificate.
 
 ## Summary
